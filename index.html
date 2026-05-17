@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE Swing Trader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       DESIGN SYSTEM — Variables
+    ========================================================= */
+    :root {
+      --bg:          #0d1117;
+      --surface:     #161b22;
+      --surface2:    #1e2530;
+      --border:      #30363d;
+      --border-light:#21262d;
+
+      --blue:        #58a6ff;
+      --blue-dim:    #1f3a5f;
+      --green:       #3fb950;
+      --green-dim:   #0f2d1a;
+      --green-deep:  #2ea043;
+      --red:         #f85149;
+      --red-dim:     #3d1a19;
+      --amber:       #d29922;
+      --amber-dim:   #3d2e0a;
+      --purple:      #bc8cff;
+
+      --text-primary: #e6edf3;
+      --text-secondary:#8b949e;
+      --text-muted:   #484f58;
+
+      --radius:       12px;
+      --radius-sm:    8px;
+      --radius-xs:    5px;
+      --shadow:       0 4px 24px rgba(0,0,0,.5);
+      --shadow-card:  0 1px 3px rgba(0,0,0,.4), 0 8px 32px rgba(0,0,0,.25);
+
+      --font-display: 'Syne', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+      --font-mono:    'DM Mono', monospace;
+    }
+
+    /* =========================================================
+       RESET & BASE
+    ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* =========================================================
+       SCROLLBAR
+    ========================================================= */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* =========================================================
+       HEADER
+    ========================================================= */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 24px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+      border-radius: var(--radius-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .logo-text span { color: var(--green); }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .stat-pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 4px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+
+    .stat-pill .val {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .market-badge {
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .market-badge.open  { background: var(--green-dim);  color: var(--green); border: 1px solid var(--green-deep); }
+    .market-badge.closed { background: var(--red-dim);   color: var(--red);   border: 1px solid #6b1e1b; }
+
+    /* =========================================================
+       HERO BAND
+    ========================================================= */
+    .hero {
+      background: linear-gradient(180deg, rgba(88,166,255,.06) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border-light);
+      padding: 28px 24px 0;
+    }
+
+    .hero-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .hero-title .accent { color: var(--green); }
+
+    .hero-sub {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin-bottom: 20px;
+    }
+
+    /* =========================================================
+       HOW TO USE ACCORDION
+    ========================================================= */
+    .accordion {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 0;
+      overflow: hidden;
+    }
+
+    .accordion-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.83rem;
+      padding: 10px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: color .2s;
+    }
+
+    .accordion-toggle:hover { color: var(--text-primary); }
+
+    .accordion-toggle .chevron {
+      font-size: 0.7rem;
+      transition: transform .25s;
+    }
+
+    .accordion-toggle.open .chevron { transform: rotate(180deg); }
+
+    .accordion-body {
+      display: none;
+      padding: 0 16px 14px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-light);
+    }
+
+    .accordion-body.open { display: block; }
+
+    .accordion-body ul { padding-left: 18px; }
+    .accordion-body li { margin-bottom: 5px; }
+    .accordion-body strong { color: var(--text-primary); }
+
+    /* =========================================================
+       FILTER BAR
+    ========================================================= */
+    .filter-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      position: sticky;
+      top: 64px;
+      z-index: 90;
+    }
+
+    .filter-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    select, input[type="text"] {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: var(--radius-xs);
+      outline: none;
+      transition: border-color .2s;
+      min-width: 130px;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--blue);
+    }
+
+    input[type="text"]::placeholder { color: var(--text-muted); }
+
+    .search-wrap { position: relative; }
+    .search-icon {
+      position: absolute;
+      left: 9px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      pointer-events: none;
+    }
+
+    .search-input { padding-left: 28px !important; }
+
+    .result-count {
+      margin-left: auto;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* =========================================================
+       MAIN CONTENT
+    ========================================================= */
+    .main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* =========================================================
+       CARDS GRID
+    ========================================================= */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    /* =========================================================
+       SIGNAL CARD
+    ========================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      transition: border-color .2s, transform .15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .card.high::before  { background: linear-gradient(90deg, var(--green), var(--blue)); }
+    .card.medium::before { background: linear-gradient(90deg, var(--amber), #e8873a); }
+
+    .card:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+    }
+
+    /* Warning banner */
+    .warning-banner {
+      background: var(--amber-dim);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      border-radius: var(--radius-xs);
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Card header */
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-symbol {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .card-name {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 100px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge.high   { background: var(--green-dim);  color: var(--green);  border: 1px solid var(--green-deep); }
+    .badge.medium { background: var(--amber-dim);  color: var(--amber);  border: 1px solid #7a6515; }
+    .badge.sector {
+      background: var(--surface2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      font-weight: 400;
+    }
+
+    /* Entry price */
+    .entry-block {
+      text-align: center;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .entry-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .entry-price {
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 500;
+      color: var(--blue);
+      letter-spacing: -0.02em;
+    }
+
+    .entry-date {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* Price grid */
+    .price-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .price-cell {
+      background: var(--surface2);
+      border-radius: var(--radius-xs);
+      padding: 10px 10px 8px;
+      border: 1px solid var(--border-light);
+    }
+
+    .price-cell-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .price-cell-value {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .price-cell-value.red    { color: var(--red); }
+    .price-cell-value.green  { color: var(--green); }
+    .price-cell-value.green2 { color: #52d46e; }
+
+    .price-cell-pct {
+      font-size: 0.7rem;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+
+    .price-cell-pct.red  { color: #c04040; }
+    .price-cell-pct.green  { color: #2a8a3c; }
+    .price-cell-pct.green2 { color: #25703a; }
+
+    /* Indicator row */
+    .indicator-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ind-chip {
+      background: var(--surface2);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xs);
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .ind-chip span { color: var(--text-primary); }
+
+    /* Card footer */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .rr-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--purple);
+      background: rgba(188,140,255,.1);
+      border: 1px solid rgba(188,140,255,.25);
+      padding: 3px 9px;
+      border-radius: 100px;
+    }
+
+    /* =========================================================
+       EMPTY STATE
+    ========================================================= */
+    .empty-state {
+      text-align: center;
+      padding: 80px 24px;
+      display: none;
+    }
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: .4;
+    }
+
+    .empty-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+    }
+
+    .empty-body {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 380px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* =========================================================
+       LOADING STATE
+    ========================================================= */
+    .loading-overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px;
+      gap: 16px;
+    }
+
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       ERROR STATE
+    ========================================================= */
+    .error-box {
+      background: var(--red-dim);
+      border: 1px solid #6b1e1b;
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .error-box h3 {
+      color: var(--red);
+      font-family: var(--font-display);
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .error-box p { font-size: 0.85rem; color: #e07070; line-height: 1.6; }
+    .error-box code {
+      background: rgba(248,81,73,.15);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    /* =========================================================
+       FOOTER
+    ========================================================= */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 24px;
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .footer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .disclaimer {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 700px;
+      margin: 0 auto 12px;
+    }
+
+    .footer-links {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       RESPONSIVE
+    ========================================================= */
+    @media (max-width: 768px) {
+      .header-meta { gap: 10px; }
+      .stat-pill { display: none; }
+      .filter-inner { gap: 8px; }
+      select, input[type="text"] { min-width: 100px; }
+      .result-count { width: 100%; text-align: right; }
+      .price-grid { grid-template-columns: 1fr 1fr; }
+      .price-grid .price-cell:last-child { grid-column: span 2; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .main { padding: 16px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero { padding: 20px 16px 0; }
+      .header-inner { padding: 0; }
+      .filter-bar { padding: 10px 16px; }
+    }
+
+    /* =========================================================
+       ANIMATIONS
+    ========================================================= */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      animation: fadeUp .35s ease both;
+    }
+
+    .card:nth-child(1)  { animation-delay: .04s; }
+    .card:nth-child(2)  { animation-delay: .08s; }
+    .card:nth-child(3)  { animation-delay: .12s; }
+    .card:nth-child(4)  { animation-delay: .16s; }
+    .card:nth-child(5)  { animation-delay: .20s; }
+    .card:nth-child(6)  { animation-delay: .24s; }
+    .card:nth-child(7)  { animation-delay: .28s; }
+    .card:nth-child(8)  { animation-delay: .32s; }
+    .card:nth-child(n+9) { animation-delay: .36s; }
+
+  </style>
+</head>
+<body>
+
+<!-- ====================== HEADER ====================== -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">📈</div>
+      <div class="logo-text">NSE <span>Swing</span> Trader</div>
+    </div>
+    <div class="header-meta">
+      <div class="stat-pill">
+        <span>Scanned</span>
+        <span class="val" id="totalScanned">—</span>
+      </div>
+      <div class="stat-pill">
+        <span>Signals</span>
+        <span class="val" id="totalSignals">—</span>
+      </div>
+      <div id="marketBadge" class="market-badge closed">—</div>
+      <span id="updatedAt" style="font-size:.72rem; color:var(--text-muted);">Loading…</span>
+    </div>
+  </div>
+</header>
+
+<!-- ====================== HERO ====================== -->
+<div class="hero">
+  <div class="hero-inner">
+    <h1 class="hero-title">
+      Swing Trade<br><span class="accent">Signals</span> — NSE
+    </h1>
+    <p class="hero-sub">Daily scan of Nifty 100 · Technical confluence signals · Updated post market close</p>
+
+    <div class="accordion" style="max-width:700px; margin-bottom:16px;">
+      <button class="accordion-toggle" id="howToggle" onclick="toggleAccordion()">
+        📖 How to use these signals
+        <span class="chevron">▼</span>
+      </button>
+      <div class="accordion-body" id="howBody">
+        <ul style="margin-top:8px;">
+          <li><strong>Entry:</strong> Place a buy order near the closing price shown.</li>
+          <li><strong>Stop Loss:</strong> Hard stop below entry — exit immediately if hit.</li>
+          <li><strong>Target 1 (1.5R):</strong> Book 50–60% of position here.</li>
+          <li><strong>Target 2 (2.5R):</strong> Trail stop on remainder to ride momentum.</li>
+          <li><strong>Holding Period:</strong> Estimated days based on ATR volatility.</li>
+          <li><strong>RSI 45–65:</strong> Momentum sweet spot — not overbought, not oversold.</li>
+          <li><strong>Volume Ratio ≥ 1.5x:</strong> Institutional participation confirmation.</li>
+          <li><strong>MACD Crossover:</strong> Recent bullish momentum signal.</li>
+          <li><strong>⚠️ Warning:</strong> Earnings or corporate event within 30 days — higher risk.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== FILTER BAR ====================== -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <div class="filter-group">
+      <span class="filter-label">Confidence</span>
+      <select id="filterConfidence" onchange="applyFilters()">
+        <option value="all">All</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Sector</span>
+      <select id="filterSector" onchange="applyFilters()">
+        <option value="all">All Sectors</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Sort By</span>
+      <select id="sortBy" onchange="applyFilters()">
+        <option value="confidence">Confidence Score</option>
+        <option value="target2">Max Target %</option>
+        <option value="rr">Risk:Reward</option>
+        <option value="volume">Volume Ratio</option>
+      </select>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchBox" placeholder="Search symbol or name…" oninput="applyFilters()" />
+    </div>
+    <span class="result-count" id="resultCount"></span>
+  </div>
+</div>
+
+<!-- ====================== MAIN ====================== -->
+<main class="main">
+
+  <!-- Error box -->
+  <div class="error-box" id="errorBox">
+    <h3>⚠️ Could not load signals.json</h3>
+    <p>
+      This page requires a local server to fetch data. Run:
+      <br><br>
+      <code>python -m http.server 8000</code>
+      <br><br>
+      Then open <a href="http://localhost:8000" style="color:var(--red)">http://localhost:8000</a> in your browser.
+      <br><br>
+      Alternatively, if signals.json exists and you're using a modern browser, try opening index.html directly — some browsers support local file fetch.
+    </p>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-overlay" id="loadingState">
+    <div class="spinner"></div>
+    <div class="loading-text">Loading signals…</div>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">🔍</div>
+    <div class="empty-title">No signals found</div>
+    <div class="empty-body">
+      The market may be in a sideways or bearish phase, or no stocks met all the
+      technical criteria today. Check back after the next trading session.
+      <br><br>
+      Conditions required: EMA uptrend · RSI 45–65 · MACD crossover ≤ 3 days · Volume ≥ 1.5x · Confidence ≥ Medium.
+    </div>
+  </div>
+
+  <!-- Cards -->
+  <div class="cards-grid" id="cardsGrid"></div>
+
+</main>
+
+<!-- ====================== FOOTER ====================== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <p class="disclaimer">
+      ⚠️ <strong>Disclaimer:</strong> This tool is for <strong>educational and informational purposes only</strong>.
+      It does not constitute financial advice and is not registered with SEBI.
+      Swing trading involves significant risk of loss. Past signal performance does not guarantee future results.
+      Always conduct your own research and consult a qualified financial advisor before investing.
+    </p>
+    <div class="footer-links">
+      <a href="https://www.nseindia.com" target="_blank" rel="noopener">NSE India</a>
+      &nbsp;·&nbsp;
+      <a href="https://www.sebi.gov.in" target="_blank" rel="noopener">SEBI</a>
+      &nbsp;·&nbsp;
+      <span>Data via Yahoo Finance · Not affiliated with NSE or SEBI</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ============================================================
+//  State
+// ============================================================
+let allSignals = [];
+
+// ============================================================
+//  Accordion
+// ============================================================
+function toggleAccordion() {
+  const btn  = document.getElementById('howToggle');
+  const body = document.getElementById('howBody');
+  const open = body.classList.toggle('open');
+  btn.classList.toggle('open', open);
+}
+
+// ============================================================
+//  Load data
+// ============================================================
+async function loadSignals() {
+  try {
+    // Try fetch first (works on http/https servers)
+    const res = await fetch('signals.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    renderPage(data);
+  } catch (e) {
+    // Fallback message for file:// protocol
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('errorBox').style.display     = 'block';
+    console.error('Failed to load signals.json:', e);
+  }
+}
+
+// ============================================================
+//  Render page-level metadata
+// ============================================================
+function renderPage(data) {
+  document.getElementById('loadingState').style.display = 'none';
+
+  document.getElementById('totalScanned').textContent = data.total_scanned ?? '—';
+  document.getElementById('totalSignals').textContent = data.signals_found  ?? '—';
+  document.getElementById('updatedAt').textContent    = data.generated_at   ?? '—';
+
+  const mb = document.getElementById('marketBadge');
+  const isOpen = (data.market_status ?? '').toLowerCase() === 'open';
+  mb.textContent = data.market_status ?? '—';
+  mb.className   = 'market-badge ' + (isOpen ? 'open' : 'closed');
+
+  allSignals = data.signals ?? [];
+  populateSectorFilter();
+  applyFilters();
+}
+
+// ============================================================
+//  Sector dropdown
+// ============================================================
+function populateSectorFilter() {
+  const sectors = [...new Set(allSignals.map(s => s.sector))].sort();
+  const sel = document.getElementById('filterSector');
+  sectors.forEach(sec => {
+    const opt = document.createElement('option');
+    opt.value = sec;
+    opt.textContent = sec;
+    sel.appendChild(opt);
+  });
+}
+
+// ============================================================
+//  Filtering & sorting
+// ============================================================
+function applyFilters() {
+  const conf   = document.getElementById('filterConfidence').value;
+  const sector = document.getElementById('filterSector').value;
+  const sort   = document.getElementById('sortBy').value;
+  const query  = document.getElementById('searchBox').value.trim().toLowerCase();
+
+  let filtered = allSignals.filter(s => {
+    if (conf   !== 'all' && s.confidence !== conf)   return false;
+    if (sector !== 'all' && s.sector     !== sector)  return false;
+    if (query) {
+      const hay = (s.symbol + ' ' + s.full_name).toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    switch (sort) {
+      case 'target2':     return b.target_2_pct - a.target_2_pct;
+      case 'rr':          return b.target_2_pct / b.stop_loss_pct - a.target_2_pct / a.stop_loss_pct;
+      case 'volume':      return b.volume_ratio - a.volume_ratio;
+      case 'confidence':
+      default:            return b.confidence_score - a.confidence_score;
+    }
+  });
+
+  document.getElementById('resultCount').textContent =
+    filtered.length + ' signal' + (filtered.length !== 1 ? 's' : '');
+
+  const grid  = document.getElementById('cardsGrid');
+  const empty = document.getElementById('emptyState');
+
+  grid.innerHTML = '';
+
+  if (filtered.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  filtered.forEach(s => grid.appendChild(buildCard(s)));
+}
+
+// ============================================================
+//  Build a signal card
+// ============================================================
+function fmt(n) {
+  // Format number with comma thousands separator, 2 dp
+  return Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function buildCard(s) {
+  const card = document.createElement('div');
+  card.className = 'card ' + s.confidence.toLowerCase();
+
+  const rr = (s.target_2_pct / s.stop_loss_pct).toFixed(1);
+
+  const ca = s.corporate_action ?? {};
+  const hasWarning = ca.has_event && ca.warning;
+
+  card.innerHTML = `
+    ${hasWarning ? `<div class="warning-banner">⚠️ ${escHtml(ca.warning)}</div>` : ''}
+
+    <div class="card-header">
+      <div>
+        <div class="card-symbol">${escHtml(s.symbol)}</div>
+        <div class="card-name">${escHtml(s.full_name)}</div>
+      </div>
+      <div class="badges">
+        <span class="badge ${s.confidence.toLowerCase()}">${s.confidence} · ${s.confidence_score}</span>
+        <span class="badge sector">${escHtml(s.sector)}</span>
+      </div>
+    </div>
+
+    <div class="entry-block">
+      <div class="entry-label">Entry Price</div>
+      <div class="entry-price">₹${fmt(s.entry)}</div>
+      <div class="entry-date">${s.signal_date}</div>
+    </div>
+
+    <div class="price-grid">
+      <div class="price-cell">
+        <div class="price-cell-label">Stop Loss</div>
+        <div class="price-cell-value red">₹${fmt(s.stop_loss)}</div>
+        <div class="price-cell-pct red">▼ ${s.stop_loss_pct}%</div>
+      </div>
+      <div class="price-cell">
+        <div class="price-cell-label">Target 1 (1.5R)</div>
+        <div class="price-cell-value green">₹${fmt(s.target_1)}</div>
+        <div class="price-cell-pct green">▲ ${s.target_1_pct}%</div>
+      </div>
+      <div class="price-cell">
+        <div class="price-cell-label">Target 2 (2.5R)</div>
+        <div class="price-cell-value green2">₹${fmt(s.target_2)}</div>
+        <div class="price-cell-pct green2">▲ ${s.target_2_pct}%</div>
+      </div>
+    </div>
+
+    <div class="indicator-row">
+      <div class="ind-chip">RSI <span>${s.rsi}</span></div>
+      <div class="ind-chip">Vol <span>${s.volume_ratio}x</span></div>
+      <div class="ind-chip">MACD <span>✓ ${s.macd_crossover_days_ago}d ago</span></div>
+      <div class="ind-chip">ATR <span>${s.atr_pct}%</span></div>
+    </div>
+
+    <div class="card-footer">
+      <span>Hold ${s.hold_days_min}–${s.hold_days_max} days</span>
+      <span class="rr-badge">R:R  1 : ${rr}</span>
+    </div>
+  `;
+
+  return card;
+}
+
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+// ============================================================
+//  Init
+// ============================================================
+loadSignals();
+</script>
+</body>
+</html>
